@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   type BookingRecord,
   type FieldId,
@@ -23,10 +23,14 @@ function generateBookingCode(): string {
 export default function HomePage() {
   const [selectedFieldId, setSelectedFieldId] =
     useState<FieldId>("lapangan-a");
-  const [selectedDate, setSelectedDate] = useState<string>(() =>
-    getTodayDateString()
-  );
+  const [selectedDate, setSelectedDate] = useState<string>("");
   const { bookings, setBookings } = useBookingsStorage();
+
+  // Read the current date after hydration only: with `cacheComponents` enabled,
+  // touching the clock during prerender aborts the build.
+  useEffect(() => {
+    setSelectedDate(getTodayDateString());
+  }, []);
 
   const scrollToSchedule = useCallback(() => {
     const el = document.getElementById("jadwal");

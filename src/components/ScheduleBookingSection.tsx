@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   Clock,
@@ -91,9 +91,17 @@ export function ScheduleBookingSection({
   const [formError, setFormError] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
+  const [todayStr, setTodayStr] = useState("");
+  const [tomorrowStr, setTomorrowStr] = useState("");
+
+  // The current date is client-only data: reading it during prerender would
+  // abort the build when `cacheComponents` is enabled.
+  useEffect(() => {
+    setTodayStr(getTodayDateString());
+    setTomorrowStr(getOffsetDateString(1));
+  }, []);
+
   const activeField = getFieldById(selectedFieldId);
-  const todayStr = getTodayDateString();
-  const tomorrowStr = getOffsetDateString(1);
 
   // Map hour -> booking record for the active field & date
   const bookedSlotMap = useMemo(() => {
